@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome to Firebase Hosting</title>
+
+  <!-- update the version number as needed -->
+  <script defer src="/__/firebase/12.1.0/firebase-app-compat.js"></script>
+  <!-- include only the Firebase features as you need -->
+  <script defer src="/__/firebase/12.1.0/firebase-auth-compat.js"></script>
+  <script defer src="/__/firebase/12.1.0/firebase-functions-compat.js"></script>
+</head>
+
+<body>
+
+  <div>
+    <button id="createUserButton">
+      Create User
+    </button>
+
+    <button id="signInUserButton">
+      Sign In User
+    </button>
+
+    <button id="signOutButton">
+      Sign Out
+    </button>
+
+    <button id="callFunctionButton">
+      Call Function
+    </button>
+  </div>
+  <div id="logOutputDiv">
+  </div>
+
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        let app = firebase.initializeApp({
+          apiKey: "fake-api-key",
+          authDomain: "demo-project.firebaseapp.com",
+          databaseURL: "https://demo-project-default-rtdb.firebaseio.com",
+          projectId: "demo-project",
+          appId: "1:123456789012:web:319f908f660be3a6b9f4a0",
+        });
+
+        firebase.auth().useEmulator('http://127.0.0.1:9099');
+        const functions = firebase.functions();
+        functions.useEmulator('127.0.0.1', 5001);
+
+        const createUserButton = document.getElementById("createUserButton")
+        const signInUserButton = document.getElementById("signInUserButton")
+        const signOutButton = document.getElementById("signOutButton")
+        const callFunctionButton = document.getElementById("callFunctionButton")
+        const logOutputDiv = document.getElementById("logOutputDiv")
+
+        const email = 'foo.bar@.test.com'
+        const password = 'foobarpass'
+
+        createUserButton.onclick = () => {
+          firebase.auth().createUserWithEmailAndPassword(email, password)
+            .then((userCredential) => {
+              let user = userCredential.user;
+              logOutputDiv.innerText = `Created user ${user.email}`
+              console.log("Create User")
+              console.log(user)
+            })
+            .catch((error) => {
+              logOutputDiv.innerText = `Error: ${error}`
+              console.error(error);
+            });
+        }
+
+        signInUserButton.onclick = () => {
+          firebase.auth().signInWithEmailAndPassword(email, password)
+            .then((userCredential) => {
+              let user = userCredential.user;
+              logOutputDiv.innerText = `Signed In user ${user.email}`
+              console.log("Sign In User")
+              console.log(user)
+            })
+            .catch((error) => {
+              logOutputDiv.innerText = `Error: ${error}`
+              console.error(e);
+            });
+        }
+
+        signOutButton.onclick = () => {
+          firebase.auth().signOut().then(() => {
+            console.log("Signed out")
+            logOutputDiv.innerText = `Signed out user}`
+          }).catch((error) => {
+            logOutputDiv.innerText = `Error: ${error}`
+            console.error(e);
+          });
+
+        }
+
+        callFunctionButton.onclick = () => {
+          const user = firebase.auth().currentUser;
+          if (user) {
+            // Force token refresh before calling the function
+            user.getIdToken(true).then(function (idToken) {
+              const createPaymentOrder = firebase.functions().httpsCallable('createPaymentOrder');
+              createPaymentOrder({ planId: 'test' })
+                .then(result => {
+                  console.log(result);
+                  logOutputDiv.innerText = `function output: \n${JSON.stringify(result, null, 2)}`
+                })
+                .catch(error => {
+                  console.error(error);
+                  console.log(result)
+                  logOutputDiv.innerText = `function error: ${error}`
+                });
+            });
+          } else {
+            logOutputDiv.innerText = `No user signed in. Please sign in first`
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    });
+  </script>
+</body>
+
+</html>
