@@ -4,6 +4,7 @@
 
 firebase-tools: v14.12.0<br>
 node: v20.19.1<br>
+platform: macOS
 
 ## Steps to reproduce
 
